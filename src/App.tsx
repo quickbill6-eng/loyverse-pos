@@ -186,18 +186,7 @@ function runSelfTests(): TestResult[] {
 }
 
 // ---------- API ----------
-async function apiGet<T>(path: string, token: string): Promise<T> {
-  const url = `https://api.loyverse.com/v1.0${path}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) {
-    let details = await res.text();
-    try { const j = JSON.parse(details); details = j?.errors?.[0]?.details || details; } catch {}
-    if (res.status === 401) throw new Error("غير مصرح: التوكن غير صالح أو مفقود (401)");
-    throw new Error(`HTTP ${res.status}: ${details}`);
-  }
-  return res.json();
-}
-
+// استخدمنا نسخ proxy-aware فقط لتفادي CORS (apiGet2 / apiPost2)
 // Proxy-aware versions (read base URL from localStorage; omit Authorization if token is empty)
 async function apiGet2<T>(path: string, token: string): Promise<T> {
   const base = loadBaseUrl();
@@ -212,18 +201,6 @@ async function apiGet2<T>(path: string, token: string): Promise<T> {
     throw new Error(`HTTP ${res.status}: ${details}`);
   }
   return res.json();
-}
-
-async function apiPost<T>(path: string, token: string, body: any): Promise<T> {
-  const url = `https://api.loyverse.com/v1.0${path}`;
-  const res = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const data = await res.json();
-  if (!res.ok) {
-    const msg = data?.errors?.[0]?.details || res.statusText;
-    if (res.status === 401) throw new Error("غير مصرح: التوكن غير صالح أو مفقود (401)");
-    throw new Error(msg);
-  }
-  return data;
 }
 
 async function apiPost2<T>(path: string, token: string, body: any): Promise<T> {
@@ -721,7 +698,7 @@ export default function App() {
           </ul>
         </Card>
 
-        <div className="text-xs text-gray-500 text-center">v1.0.3 — Fix: إغلاق وسم Card المفقود في قسم الإعدادات + الحفاظ على بقية الإصلاحات.</div>
+        <div className="text-xs text-gray-500 text-center">v1.0.4 — Fix: إزالة دوال غير مستخدمة (apiGet/apiPost) لحل خطأ TS6133 أثناء البناء + تحسينات سابقة.</div>
       </div>
     </div>
   );
